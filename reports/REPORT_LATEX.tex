@@ -1,0 +1,1159 @@
+% !TeX program = xelatex
+% Bao cao Project I - Expression Calculator
+% Bien dich bang XeLaTeX (nen chay 2 lan de cap nhat muc luc va tham chieu).
+\documentclass[12pt,a4paper,oneside]{extreport}
+
+% -----------------------------------------------------------------------------
+% Font va ngon ngu
+% -----------------------------------------------------------------------------
+\usepackage{fontspec}
+\defaultfontfeatures{Ligatures=TeX}
+\IfFontExistsTF{Times New Roman}
+  {\setmainfont{Times New Roman}}
+  {\setmainfont{Courier New}}
+\setmonofont{DejaVu Sans Mono}
+\usepackage{polyglossia}
+\setdefaultlanguage{vietnamese}
+\setotherlanguage{english}
+
+% -----------------------------------------------------------------------------
+% Kho giay, le, dan dong va dinh dang van ban
+% -----------------------------------------------------------------------------
+\usepackage[a4paper,top=2cm,bottom=2cm,left=3.5cm,right=2.5cm]{geometry}
+\usepackage{setspace}
+\makeatletter
+\renewcommand\normalsize{\@setfontsize\normalsize{13pt}{18pt}}
+\makeatother
+\AtBeginDocument{\normalsize}
+% Quy uoc doan van thong nhat tren toan tai lieu:
+% Moi doan van xuoi deu thut dong dau tien 1 cm, ke ca doan dau tien
+% ngay sau tieu de chuong/muc. Khoang cach giua cac doan la 3 pt.
+\setlength{\parindent}{1cm}
+\setlength{\parskip}{3pt}
+\usepackage{microtype}
+\usepackage{ragged2e}
+\AtBeginDocument{%
+  \setlength{\parindent}{1cm}%
+  \setlength{\parskip}{3pt}%
+  \justifying
+}
+
+% -----------------------------------------------------------------------------
+% Bang, hinh, so do, code va lien ket
+% -----------------------------------------------------------------------------
+\usepackage{graphicx}
+% Logo file expected in the same folder as this .tex file.
+% Rename the downloaded image to hust-logo.png and upload it to Overleaf.
+\newcommand{\HUSTLogoBlock}{%
+  \IfFileExists{hust-logo.png}{%
+    \includegraphics[height=2.15cm,keepaspectratio]{hust-logo.png}\par\vspace{0.35cm}%
+  }{\IfFileExists{logo.png}{%
+    \includegraphics[height=2.15cm,keepaspectratio]{logo.png}\par\vspace{0.35cm}%
+  }{\IfFileExists{logo-dhbk-1-02_130_191.png}{%
+    \includegraphics[height=2.15cm,keepaspectratio]{logo-dhbk-1-02_130_191.png}\par\vspace{0.35cm}%
+  }{\IfFileExists{logo-dhbk-1-02.png}{%
+    \includegraphics[height=2.15cm,keepaspectratio]{logo-dhbk-1-02.png}\par\vspace{0.35cm}%
+  }{%
+    % Keep the cover layout compilable if the logo image has not been uploaded.
+    \vspace*{2.50cm}%
+  }}}}%
+}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.1cm,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.1cm,itemsep=2pt,topsep=3pt}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,justification=centering}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\usepackage{xcolor}
+\definecolor{hustred}{RGB}{145,25,35}
+\definecolor{codeblue}{RGB}{35,75,125}
+\definecolor{codegreen}{RGB}{35,115,75}
+\definecolor{codegray}{RGB}{100,100,100}
+\usepackage{listings}
+% Global code formatting
+\lstset{
+    basicstyle=\ttfamily\small,
+    numberstyle=\ttfamily\scriptsize,
+    columns=fullflexible,
+    keepspaces=true,
+    breaklines=true,
+    showstringspaces=false
+}
+\lstdefinestyle{projectcode}{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{codeblue}\bfseries,
+  commentstyle=\color{codegreen}\itshape,
+  stringstyle=\color{hustred},
+  numbers=left,
+  numberstyle=\tiny\color{codegray},
+  numbersep=8pt,
+  frame=single,
+  rulecolor=\color{black!25},
+  breaklines=true,
+  breakatwhitespace=false,
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=4,
+  captionpos=b
+}
+\lstset{style=projectcode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+% Ho tro thut dong doan dau tien sau cac tieu de; spacing khong co dau * cung cho phep thut dong.
+\usepackage{indentfirst}
+\usepackage{tocloft}
+\usepackage[hidelinks]{hyperref}
+
+% -----------------------------------------------------------------------------
+% Tieu de chuong/muc va dau trang
+% -----------------------------------------------------------------------------
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\centering\Large}
+  {CHƯƠNG \thechapter}
+  {0.5ex}
+  {\MakeUppercase}
+% Khoang cach tieu de chuong; doan van dau tien sau tieu de van duoc thut 1 cm.
+\titlespacing{\chapter}{0pt}{-12pt}{20pt}
+% Unstarred spacing preserves the first-line indent after every heading level.
+\titlespacing{\section}{0pt}{3.5ex plus 1ex minus .2ex}{2.3ex plus .2ex}
+\titlespacing{\subsection}{0pt}{3.25ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing{\subsubsection}{0pt}{3.25ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titleformat{\section}{\normalfont\bfseries\large}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalfont\bfseries\normalsize}{\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}{\normalfont\bfseries\normalsize\itshape}{\thesubsubsection}{0.7em}{}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small PROJECT I}
+\fancyhead[R]{\small SOICT -- HUST}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\headheight}{15pt}
+
+% -----------------------------------------------------------------------------
+% Lenh ho tro
+% -----------------------------------------------------------------------------
+% Inline code formatting - applied globally
+\newcommand{\code}[1]{%
+    {\ttfamily\small\detokenize{#1}}%
+}
+\newcommand{\infix}{\textsc{Infix}}
+\newcommand{\prefix}{\textsc{Prefix}}
+\newcommand{\postfix}{\textsc{Postfix}}
+\newcommand{\astname}{\textsc{AST}}
+\newcommand{\todo}[1]{\textcolor{hustred}{\textbf{[CẦN BỔ SUNG: #1]}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Dat quy tac cuoi cung sau moi khai bao dinh dang:
+% tat ca doan van xuoi deu thut dong dau tien 1 cm.
+\setlength{\parindent}{1cm}
+\setlength{\parskip}{3pt}
+
+\begin{document}
+
+% ============================================================================
+% TRANG BIA
+% ============================================================================
+\begin{titlepage}
+\newgeometry{top=2cm,bottom=2cm,left=2cm,right=2cm}
+\thispagestyle{empty}
+\setlength{\parindent}{0pt} % Trang bia la bo cuc thong tin, khong phai doan van noi dung.
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[line width=1.2pt] ([xshift=1.15cm,yshift=-1.15cm]current page.north west)
+    rectangle ([xshift=-1.15cm,yshift=1.15cm]current page.south east);
+  \draw[line width=0.45pt] ([xshift=1.28cm,yshift=-1.28cm]current page.north west)
+    rectangle ([xshift=-1.28cm,yshift=1.28cm]current page.south east);
+\end{tikzpicture}
+\begin{center}
+  % Logo HUST: dat tep hust-logo.png cung thu muc voi REPORT_LATEX.tex
+  \HUSTLogoBlock
+  {\bfseries\large ĐẠI HỌC BÁCH KHOA HÀ NỘI\\[3pt]
+  TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG}
+
+  \vspace{1.0cm}
+  \rule{0.62\textwidth}{0.6pt}
+  \vspace{1.7cm}
+
+  {\bfseries\Large BÁO CÁO BÀI TẬP LỚN}\\[0.35cm]
+  {\bfseries\large HỌC PHẦN PROJECT I -- IT3150}
+
+  \vspace{1.8cm}
+  {\bfseries\LARGE CHUYỂN ĐỔI, KIỂM TRA VÀ TÍNH GIÁ TRỊ}\\[0.35cm]
+  {\bfseries\LARGE BIỂU THỨC TIỀN TỐ, TRUNG TỐ VÀ HẬU TỐ}\\[0.35cm]
+  {\bfseries\large (PREFIX -- INFIX -- POSTFIX)}
+
+  \vspace{1.7cm}
+\end{center}
+\begin{flushleft}
+  \hspace{2.0cm}\begin{minipage}{0.72\textwidth}
+    \renewcommand{\arraystretch}{1.7}
+    \begin{tabular}{@{}p{4.8cm}p{7.0cm}@{}}
+      \textbf{Sinh viên thực hiện:} & Đinh Xuân Linh \\
+      \textbf{Mã số sinh viên:} & 202416264 \\
+      \textbf{Lớp:} & 767766 \\
+      \textbf{Giảng viên hướng dẫn:} & Nguyễn Thị Thu Hương \\
+      \textbf{Học kỳ:} & 2026.1 \\
+    \end{tabular}
+  \end{minipage}
+\end{flushleft}
+\vfill
+\begin{center}
+  {\bfseries HÀ NỘI, THÁNG 12 NĂM 2026}
+\end{center}
+\restoregeometry
+\end{titlepage}
+
+% ============================================================================
+% PHAN DAU BAO CAO
+% ============================================================================
+% Danh so trang bang chu so A-rap lien tuc sau trang bia.
+\pagenumbering{arabic}
+
+\chapter*{TÓM TẮT}
+\addcontentsline{toc}{chapter}{TÓM TẮT}
+Đề tài xây dựng một ứng dụng desktop cho phép nhập biểu thức số học không chứa biến ở một trong ba dạng trung tố (Infix), tiền tố (Prefix) hoặc hậu tố (Postfix). Chương trình kiểm tra tính hợp lệ của dữ liệu đầu vào; chuyển đổi biểu thức giữa ba dạng biểu diễn; và tính giá trị nếu biểu thức hợp lệ. Giao diện được xây dựng bằng Tkinter của Python. Đối với biểu thức trung tố, chương trình sử dụng thư viện Lark để phân tích cú pháp theo một grammar xác định độ ưu tiên và tính kết hợp của toán tử. Đối với biểu thức tiền tố và hậu tố, chương trình tự cài đặt thuật toán dựa trên cấu trúc dữ liệu Stack. Ba đường xử lý cùng tạo ra một cây cú pháp trừu tượng (Abstract Syntax Tree -- AST) làm biểu diễn trung gian. Từ AST, chương trình duyệt cây để sinh lại ba dạng biểu thức và tính giá trị đệ quy, không sử dụng \code{eval()} hoặc thực thi mã nguồn do người dùng nhập. Phạm vi hiện tại hỗ trợ các toán tử \code{+}, \code{-}, \code{*}, \code{/}, \code{^}, dấu dương/âm một ngôi và dấu ngoặc tròn trong Infix; hỗ trợ số nguyên, số thực và dạng ký pháp khoa học. Bộ kiểm thử tự động hiện gồm 31 phương thức kiểm thử bao phủ phân tích cú pháp, chuyển đổi vòng, nhận diện dạng biểu thức, tính toán và xử lý lỗi. Ảnh chụp kết quả chạy trên máy phát triển ghi nhận toàn bộ 31 phương thức kiểm thử đều thành công.
+
+\textbf{Từ khóa:} biểu thức số học, trung tố, tiền tố, hậu tố, Stack, cây biểu thức, AST, Lark, Python.
+
+\clearpage
+\chapter*{DANH MỤC TỪ VIẾT TẮT}
+\addcontentsline{toc}{chapter}{DANH MỤC TỪ VIẾT TẮT}
+\begin{longtable}{p{3cm}p{10cm}}
+\toprule
+\textbf{Viết tắt} & \textbf{Diễn giải} \\
+\midrule
+AST & Abstract Syntax Tree -- Cây cú pháp trừu tượng \\
+GUI & Graphical User Interface -- Giao diện đồ họa người dùng \\
+Infix & Biểu thức trung tố -- toán tử nằm giữa các toán hạng \\
+Prefix & Biểu thức tiền tố -- toán tử đứng trước toán hạng \\
+Postfix & Biểu thức hậu tố -- toán tử đứng sau toán hạng \\
+LALR & Look-Ahead LR -- một phương pháp phân tích cú pháp \\
+API & Application Programming Interface -- giao diện lập trình ứng dụng \\
+IEEE-754 & Chuẩn biểu diễn số thực dấu phẩy động được Python sử dụng trên nền tảng thông dụng \\
+\bottomrule
+\end{longtable}
+
+\clearpage
+
+% ============================================================================
+% MUC LUC - GIU LAI
+% Chi tao Muc luc; khong tao hai danh sach hinh ve va danh sach bang.
+% Cac lenh addcontentsline o phan Tom tat/Danh muc tu viet tat va
+% cac lenh chapter, section... tiep tuc ghi noi dung vao tep .toc.
+% ============================================================================
+\clearpage
+\renewcommand{\contentsname}{MỤC LỤC}
+\tableofcontents
+\clearpage
+
+% ============================================================================
+% NOI DUNG CHINH
+% ============================================================================
+% So trang tiep tuc lien tuc tu phan tom tat.
+
+\chapter{ĐẶT VẤN ĐỀ VÀ YÊU CẦU BÀI TOÁN}
+
+\section{Đặt vấn đề}
+Trong lập trình và toán học, một biểu thức số học có thể được biểu diễn theo nhiều ký pháp. Ký pháp trung tố đặt toán tử ở giữa hai toán hạng, chẳng hạn \code{A + B}; đây là dạng quen thuộc với người dùng nhưng cần áp dụng quy tắc ưu tiên toán tử, tính kết hợp và dấu ngoặc để xác định thứ tự tính toán. Ký pháp tiền tố đặt toán tử trước các toán hạng, ví dụ \code{+ A B}; ký pháp hậu tố đặt toán tử sau các toán hạng, ví dụ \code{A B +}. Hai dạng sau có thể biểu diễn trực tiếp cấu trúc phép toán và thường được xử lý thuận tiện bằng Stack.
+
+Yêu cầu của bài tập lớn là xây dựng chương trình nhận biểu thức số học ở các dạng nói trên, chuyển đổi giữa các dạng, phát hiện dữ liệu nhập sai và tính kết quả khi biểu thức hợp lệ. Bài toán phù hợp để vận dụng các kiến thức về chuỗi, ngăn xếp, cây biểu thức, đệ quy, phân tích cú pháp và kiểm thử phần mềm.
+
+Trong khuôn khổ học phần Project I, đề tài vận dụng kiến thức về cấu trúc dữ liệu và giải thuật để phân tích, thiết kế và hiện thực một ứng dụng xử lý biểu thức số học. Trọng tâm của quá trình thực hiện là đặc tả bài toán, lựa chọn cấu trúc dữ liệu và thuật toán phù hợp, tổ chức chương trình theo mô-đun, đồng thời đánh giá tính đúng đắn thông qua kiểm thử.
+
+\section{Mục tiêu}
+Các mục tiêu cụ thể của đề tài gồm:
+\begin{enumerate}
+  \item Tiếp nhận biểu thức số học chỉ gồm các toán hạng số, không chứa biến.
+  \item Chuyển biểu thức trung tố sang tiền tố và hậu tố.
+  \item Tiếp nhận biểu thức tiền tố hoặc hậu tố, khôi phục biểu thức trung tố có dấu ngoặc cần thiết và sinh dạng biểu diễn còn lại.
+  \item Kiểm tra cấu trúc cú pháp, token, số lượng toán hạng/toán tử và các tình huống số học không hợp lệ.
+  \item Tính và hiển thị giá trị của biểu thức hợp lệ.
+  \item Xây dựng giao diện đồ họa cho phép nhập một biểu thức, chọn hoặc thử nhận diện dạng đầu vào và xem kết quả.
+\end{enumerate}
+
+\section{Phạm vi và giả định}
+Chương trình giới hạn ở biểu thức số học thực chỉ gồm các toán hạng dạng số; không hỗ trợ biến, hằng ký hiệu hoặc tên hàm. Quyết định này bám sát yêu cầu bài tập được giao là chỉ xử lý biểu thức số, không có biến. Tập toán tử và quy ước cú pháp được cố định như Bảng~\ref{tab:scope}. Các toán tử một ngôi được hỗ trợ ở Infix bằng dấu \code{+} và \code{-}; trong Prefix/Postfix, chương trình dùng token tường minh \code{pos} và \code{neg} để phân biệt với phép cộng/trừ hai ngôi.
+
+\begin{table}[H]
+\centering
+\caption{Phạm vi cú pháp và dữ liệu đầu vào}
+\label{tab:scope}
+\small
+\begin{tabularx}{\textwidth}{p{3.2cm}Y Y}
+\toprule
+\textbf{Thành phần} & \textbf{Được hỗ trợ} & \textbf{Không thuộc phạm vi hiện tại} \\
+\midrule
+Toán hạng & Số nguyên, số thực, số dạng khoa học; ví dụ \code{12}, \code{3.14}, \code{.5}, \code{1.2e-3} & Biến, hằng ký hiệu, tên hàm \\
+Toán tử hai ngôi & \code{+}, \code{-}, \code{*}, \code{/}, \code{^} & \code{\%}, phép logic, phép so sánh \\
+Toán tử một ngôi & Dấu dương/âm; Prefix/Postfix dùng \code{pos}/\code{neg} & Các toán tử một ngôi khác \\
+Dấu ngoặc & Ngoặc tròn \code{( )} trong Infix & Ngoặc vuông, ngoặc nhọn \\
+Phép tính & Kết quả thực hữu hạn & Số phức, đại số ký hiệu, số học độ chính xác tùy ý \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Phương pháp thực hiện}
+Đề tài được triển khai theo hướng kết hợp thư viện và thuật toán tự cài đặt. Lark được sử dụng để phân tích cú pháp Infix bằng grammar; Prefix và Postfix được phân tích bằng Stack. Sau khi phân tích, mọi đầu vào đều được quy về cùng một AST. Chương trình sử dụng AST để chuyển đổi và tính giá trị, nhờ đó các chức năng không cần triển khai riêng lẻ cho từng cặp ký pháp.
+
+\section{Các quyết định thiết kế trọng tâm}
+Các quyết định thiết kế chính của hệ thống được xác định nhằm bảo đảm tính nhất quán giữa phân tích cú pháp, chuyển đổi ký pháp và tính giá trị biểu thức:
+\begin{enumerate}
+  \item \textbf{Một biểu diễn trung gian thống nhất:} mọi dạng đầu vào đều được phân tích thành AST. Từ một AST, chương trình sinh được cả ba ký pháp và tính giá trị; nhờ đó tránh phải viết sáu bộ chuyển đổi riêng lẻ cho từng chiều chuyển đổi.
+  \item \textbf{Giữ nguyên cấu trúc, không chỉ giữ nguyên kết quả:} khi sinh lại Infix, thuật toán chèn ngoặc theo độ ưu tiên, tính kết hợp và vị trí cây con. Điều này tránh thay đổi cấu trúc với các phép toán không giao hoán như trừ, chia và lũy thừa.
+  \item \textbf{Nhận diện tự động có kiểm soát:} Auto thử cả ba bộ phân tích, so sánh fingerprint của AST và không tự đoán khi tồn tại nhiều cách hiểu khác nhau.
+  \item \textbf{Xử lý dấu một ngôi và số thực đa dạng:} chương trình hỗ trợ dấu dương/âm, số thập phân, số dạng khoa học, lũy thừa kết hợp phải và số mũ âm.
+  \item \textbf{An toàn và có thể kiểm chứng:} chương trình không dùng \code{eval()} hoặc \code{exec()}; kết quả được tính từ AST. Các kiểm thử chuyển đổi vòng so sánh trực tiếp cấu trúc AST sau khi phân tích lại.
+\end{enumerate}
+
+Các điểm trên là những chức năng/đặc tính đã có trong mã nguồn hiện tại, không phải các ý tưởng chỉ nằm trên kế hoạch phát triển.
+
+\section{Đặc tả yêu cầu và quy ước đầu vào}
+
+\subsection{Yêu cầu chức năng}
+\begin{longtable}{p{1.5cm}p{3.3cm}p{8.1cm}}
+\caption{Danh sách yêu cầu chức năng}\label{tab:functional}\\
+\toprule
+\textbf{Mã} & \textbf{Chức năng} & \textbf{Mô tả} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Mã} & \textbf{Chức năng} & \textbf{Mô tả} \\
+\midrule
+\endhead
+F01 & Nhập biểu thức & Cho phép nhập một chuỗi biểu thức số học ở dạng Infix, Prefix hoặc Postfix. \\
+F02 & Chọn dạng đầu vào & Người dùng có thể chọn Auto, Infix, Prefix hoặc Postfix. \\
+F03 & Kiểm tra hợp lệ & Phát hiện token sai, thiếu/thừa toán hạng, thiếu toán tử, sai thứ tự toán tử và ngoặc không hợp lệ. \\
+F04 & Chuyển đổi & Tạo đủ ba dạng Infix, Prefix, Postfix từ biểu thức hợp lệ. \\
+F05 & Tính giá trị & Tính giá trị biểu thức số học sau khi phân tích thành công. \\
+F06 & Thông báo lỗi & Báo lỗi cú pháp hoặc lỗi số học như chia cho 0, \code{0^0}, tràn số và lũy thừa không có kết quả thực. \\
+F07 & Hiển thị kết quả & Hiển thị dạng được nhận diện/chọn, ba biểu diễn và giá trị tính toán. \\
+F08 & Nạp ví dụ & Cung cấp các biểu thức mẫu tương ứng với Infix, Prefix và Postfix để chuẩn hóa dữ liệu đầu vào trong quá trình kiểm tra chức năng. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Yêu cầu phi chức năng}
+\begin{itemize}
+  \item \textbf{Tính đúng đắn:} các biểu diễn sau chuyển đổi phải giữ nguyên cấu trúc và ý nghĩa phép toán.
+  \item \textbf{An toàn:} không chạy trực tiếp nội dung người dùng như mã Python; không sử dụng \code{eval()} hoặc \code{exec()}.
+  \item \textbf{Khả năng bảo trì:} tách xử lý cú pháp, chuyển đổi, tính toán và GUI thành các mô-đun.
+  \item \textbf{Khả năng kiểm thử:} phần nghiệp vụ có thể gọi độc lập không cần mở cửa sổ giao diện.
+  \item \textbf{Dễ sử dụng:} thao tác nhập, chọn dạng, phân tích và xem kết quả tập trung trong một cửa sổ.
+\end{itemize}
+
+\subsection{Quy ước đầu vào chi tiết}
+\subsubsection{Định dạng số}
+Số có thể là số nguyên, số thập phân hoặc dạng khoa học. Một số ví dụ được chấp nhận: \code{0}, \code{12}, \code{-5}, \code{3.14}, \code{.5}, \code{2.}, \code{1.2e-3}. Token số phải chuyển được sang \code{float} và có giá trị hữu hạn.
+
+\subsubsection{Quy ước toán tử trong từng dạng}
+\begin{table}[H]
+\centering
+\caption{Cách viết toán tử theo dạng biểu thức}
+\label{tab:operator-notation}
+\begin{tabularx}{\textwidth}{p{2.4cm}Y Y}
+\toprule
+\textbf{Loại} & \textbf{Infix} & \textbf{Prefix/Postfix} \\
+\midrule
+Cộng hai ngôi & \code{A + B} & \code{+ A B}; \code{A B +} \\
+Trừ hai ngôi & \code{A - B} & \code{- A B}; \code{A B -} \\
+Nhân hai ngôi & \code{A * B} & \code{* A B}; \code{A B *} \\
+Chia hai ngôi & \code{A / B} & \code{/ A B}; \code{A B /} \\
+Lũy thừa & \code{A ^ B} & \code{^ A B}; \code{A B ^} \\
+Đổi dấu một ngôi & \code{-A} & \code{neg A}; \code{A neg} \\
+Giữ dấu dương một ngôi & \code{+A} & \code{pos A}; \code{A pos} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trong Prefix/Postfix, mỗi token phải được phân tách bởi ít nhất một khoảng trắng. Ví dụ: \code{+ 2 * 3 4} là Prefix hợp lệ; \code{2 3 4 * +} là Postfix hợp lệ. Việc tách token giúp phân biệt số nhiều chữ số và toán tử. Phép nhân ngầm định không được hỗ trợ: cần viết \code{2 * (3 + 4)} thay vì \code{2(3 + 4)}.
+
+\subsubsection{Giới hạn đầu vào}
+Theo mã nguồn hiện tại, chuỗi biểu thức có độ dài tối đa 2.000 ký tự. Riêng Prefix và Postfix có tối đa 500 token. Hai giới hạn này nhằm kiểm soát kích thước dữ liệu đầu vào và tránh xử lý các chuỗi quá lớn ngoài mục tiêu của bài tập.
+
+\subsection{Quy tắc kiểm tra tính hợp lệ}
+Một biểu thức được chấp nhận khi đáp ứng đồng thời các điều kiện:
+\begin{enumerate}
+  \item Chuỗi không rỗng và nằm trong giới hạn độ dài.
+  \item Tất cả token đều thuộc tập số/toán tử được hỗ trợ.
+  \item Cấu trúc toán tử phù hợp với số toán hạng mà toán tử yêu cầu.
+  \item Với Infix, dấu ngoặc cân bằng và chuỗi tuân theo grammar.
+  \item Với Prefix/Postfix, sau khi xử lý hết token, Stack chỉ còn đúng một cây biểu thức.
+  \item Khi tính toán, các phép toán không rơi vào trường hợp bị cấm hoặc không cho kết quả thực hữu hạn.
+\end{enumerate}
+
+\subsection{Nhận diện dạng biểu thức tự động}
+Chế độ Auto lần lượt thử ba bộ phân tích. Nếu chỉ một bộ phân tích thành công, dạng tương ứng được xác định. Nếu có nhiều bộ phân tích cùng thành công và cùng tạo ra một AST tương đương, chương trình đánh dấu trường hợp nhập nhằng tương đương; ví dụ đầu vào chỉ có một toán hạng như \code{25} không mang thông tin để phân biệt ký pháp. Nếu nhiều bộ phân tích tạo ra AST khác nhau, chương trình không đoán mà yêu cầu người dùng chọn rõ dạng đầu vào.
+
+Đây là giới hạn có tính nguyên tắc của bài toán: tên ký pháp không được mã hóa trực tiếp trong một chuỗi token đơn lẻ. Vì vậy, lựa chọn dạng đầu vào thủ công luôn là cách chắc chắn nhất khi chuỗi có nhiều cách diễn giải hợp lệ.
+
+
+\section{Bố cục báo cáo}
+Báo cáo được tổ chức theo năm chương nội dung, tương ứng với tiến trình thực hiện đề tài. Chương 1 đặt vấn đề, xác định mục tiêu, phạm vi và yêu cầu chức năng/phi chức năng. Chương 2 trình bày cơ sở lý thuyết về ba ký pháp, Stack, cây biểu thức, grammar và độ ưu tiên toán tử. Chương 3 phân tích kiến trúc, mô hình AST và các thuật toán phân tích, chuyển đổi, tính giá trị. Chương 4 trình bày công nghệ, tổ chức mã nguồn, cách chạy giao diện và kết quả kiểm thử. Chương 5 tổng kết kết quả, đánh giá giới hạn và đề xuất hướng phát triển.
+
+\chapter{CƠ SỞ LÝ THUYẾT}
+
+\section{Ba dạng biểu diễn biểu thức}
+\subsection{Dạng trung tố (Infix)}
+Ở dạng trung tố, toán tử nằm giữa các toán hạng. Ví dụ \code{A + B * C}. Người đọc phải áp dụng độ ưu tiên: phép nhân được thực hiện trước phép cộng, do đó biểu thức tương đương \code{A + (B * C)}. Dấu ngoặc cho phép thay đổi thứ tự mặc định, ví dụ \code{(A + B) * C}.
+
+\subsection{Dạng tiền tố (Prefix)}
+Ở dạng tiền tố, toán tử đứng trước các toán hạng. Ví dụ \code{+ A * B C} biểu diễn \code{A + (B * C)}. Khi biểu thức được tách token rõ ràng, cấu trúc có thể khôi phục bằng cách duyệt từ phải sang trái và sử dụng Stack.
+
+\subsection{Dạng hậu tố (Postfix)}
+Ở dạng hậu tố, toán tử đứng sau các toán hạng. Ví dụ \code{A B C * +} cũng biểu diễn \code{A + (B * C)}. Có thể phân tích bằng cách duyệt từ trái sang phải: gặp toán hạng thì đẩy vào Stack; gặp toán tử thì lấy các toán hạng tương ứng để tạo nút phép toán.
+
+\begin{table}[H]
+\centering
+\caption{So sánh ba dạng biểu diễn}
+\label{tab:notation-compare}
+\begin{tabularx}{\textwidth}{p{2.7cm}Y Y}
+\toprule
+\textbf{Dạng} & \textbf{Ví dụ} & \textbf{Đặc điểm xử lý} \\
+\midrule
+Infix & \code{A + B * C} & Gần với cách viết thông thường; cần quy tắc ưu tiên, kết hợp và ngoặc. \\
+Prefix & \code{+ A * B C} & Toán tử đứng trước; phân tích bằng cách quét phải sang trái với Stack. \\
+Postfix & \code{A B C * +} & Toán tử đứng sau; phân tích bằng cách quét trái sang phải với Stack. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Độ ưu tiên và tính kết hợp của toán tử}
+Độ ưu tiên xác định toán tử nào được nhóm trước khi không có ngoặc. Tính kết hợp xác định cách nhóm khi các toán tử cùng mức ưu tiên xuất hiện liên tiếp. Chương trình áp dụng quy ước tại Bảng~\ref{tab:precedence}.
+
+\begin{table}[H]
+\centering
+\caption{Độ ưu tiên và tính kết hợp trong chương trình}
+\label{tab:precedence}
+\begin{tabularx}{\textwidth}{p{2.4cm}p{3cm}p{3cm}Y}
+\toprule
+\textbf{Mức} & \textbf{Toán tử} & \textbf{Tính kết hợp} & \textbf{Ví dụ diễn giải} \\
+\midrule
+1 (cao nhất) & \code{^} & Phải & \code{2^3^2 = 2^(3^2)} \\
+2 & Dấu một ngôi \code{+}, \code{-} & Phải/đệ quy một ngôi & \code{-2^2 = -(2^2)} \\
+3 & \code{*}, \code{/} & Trái & \code{8/4*2 = (8/4)*2} \\
+4 (thấp nhất) & \code{+}, \code{-} & Trái & \code{10-3-2 = (10-3)-2} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Một số trường hợp cần phân biệt:
+\begin{itemize}
+  \item \code{2^3^2} được hiểu là \code{2^(3^2)}, kết quả bằng 512.
+  \item \code{-2^2} được hiểu là \code{-(2^2)}, kết quả bằng -4.
+  \item \code{(-2)^2} được hiểu là lũy thừa của số âm, kết quả bằng 4.
+  \item \code{2^-2} được chấp nhận, kết quả bằng 0.25.
+\end{itemize}
+
+\section{Cấu trúc dữ liệu Stack}
+Stack (ngăn xếp) là cấu trúc dữ liệu tuân theo nguyên tắc LIFO (Last In, First Out): phần tử được đưa vào sau cùng sẽ được lấy ra trước. Hai thao tác cốt lõi là \code{push} (đẩy phần tử lên đỉnh) và \code{pop} (lấy phần tử khỏi đỉnh). Stack đặc biệt phù hợp với Prefix/Postfix vì mỗi toán tử có thể được xử lý ngay khi các cây con/toán hạng cần thiết đã xuất hiện.
+
+Với toán tử hai ngôi, thứ tự lấy phần tử rất quan trọng. Trong Postfix, phần tử lấy ra đầu tiên là toán hạng phải, phần tử lấy ra thứ hai là toán hạng trái. Trong Prefix khi quét ngược, phần tử lấy ra đầu tiên là cây con trái, phần tử tiếp theo là cây con phải.
+
+\section{Thuật toán Shunting Yard và tính biểu thức bằng Stack}
+Shunting Yard là một thuật toán kinh điển để chuyển biểu thức trung tố sang hậu tố. Thuật toán sử dụng một Stack lưu toán tử và dấu ngoặc, đồng thời duy trì một dãy đầu ra. Khi đọc toán hạng, thuật toán đưa ngay toán hạng ra đầu ra. Khi đọc toán tử, thuật toán so sánh độ ưu tiên và tính kết hợp với toán tử trên đỉnh Stack để quyết định lấy toán tử cũ ra trước hay giữ toán tử mới lại. Khi gặp dấu ngoặc đóng, các toán tử được lấy ra cho đến khi gặp dấu ngoặc mở tương ứng. Sau khi quét hết biểu thức, các toán tử còn lại được đưa ra đầu ra. Cách làm này bảo đảm toán tử được phát ra sau các toán hạng của nó và xử lý được độ ưu tiên cũng như cấu trúc ngoặc.
+
+Về nguyên tắc, mỗi token chỉ được đưa vào/ra Stack một số lần hằng định, do đó thời gian của Shunting Yard là tuyến tính theo số token, bộ nhớ phụ trong trường hợp xấu nhất là tuyến tính. Đây là phương án phù hợp khi mục tiêu chính là tạo Postfix trực tiếp từ Infix.
+
+Đối với tính giá trị Postfix, có thể quét từ trái sang phải: gặp số thì đẩy giá trị; gặp toán tử hai ngôi thì lấy toán hạng phải trước, sau đó lấy toán hạng trái, thực hiện phép tính rồi đẩy kết quả trở lại Stack. Với Prefix, quét từ phải sang trái và lấy toán hạng theo chiều tương ứng. Sau khi quét xong, Stack phải còn đúng một giá trị. Các cách đánh giá bằng Stack này là cơ sở lý thuyết quan trọng khi xử lý biểu thức tiền tố và hậu tố.
+
+Trong sản phẩm, Stack được hiện thực trực tiếp khi phân tích Prefix/Postfix thành AST. Việc tính toán không lặp lại trên chuỗi mà dùng đệ quy trên AST, vì cấu trúc trung gian này đồng thời phục vụ chuyển đổi và khôi phục Infix. Phần lựa chọn thuật toán thực tế được giải thích tại Chương~\ref{chap:algorithm}.
+
+\section{Cây biểu thức và AST}
+Cây biểu thức là cây mà nút trong chứa toán tử, nút lá chứa toán hạng. AST là biểu diễn cấu trúc của biểu thức sau khi đã loại bỏ những chi tiết cú pháp không cần thiết. Trong chương trình, AST có ba kiểu nút:
+\begin{itemize}
+  \item \code{Number(value, raw)}: lưu giá trị số và chuỗi số ban đầu.
+  \item \code{Unary(op, operand)}: lưu toán tử một ngôi \code{neg} hoặc \code{pos} và một cây con.
+  \item \code{Binary}: lưu toán tử hai ngôi và hai cây con trái/phải.
+\end{itemize}
+
+Ví dụ biểu thức \code{(2 + 3) * 4} có cấu trúc như Hình~\ref{fig:ast-example}.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  level distance=1.15cm,
+  sibling distance=2.4cm,
+  every node/.style={draw,rounded corners,minimum width=0.85cm,minimum height=0.55cm,fill=blue!5},
+  edge from parent/.style={draw,-{Stealth[length=2mm]}},
+  level 1/.style={sibling distance=3.4cm},
+  level 2/.style={sibling distance=1.7cm}
+]
+\node {$*$}
+  child {node {$+$}
+    child {node {$2$}}
+    child {node {$3$}}
+  }
+  child {node {$4$}};
+\end{tikzpicture}
+\caption{Cây biểu thức của \code{(2 + 3) * 4}}
+\label{fig:ast-example}
+\end{figure}
+
+Từ cùng một AST có thể sinh ba dạng biểu diễn bằng ba cách duyệt cây: tiền thứ tự (nút-gốc trước các con) để tạo Prefix; hậu thứ tự (các con trước nút) để tạo Postfix; và thứ tự trung tố kèm dấu ngoặc có kiểm soát để tạo Infix. AST cũng là cấu trúc thuận tiện để tính toán đệ quy.
+
+\section{Phân tích cú pháp bằng grammar và Lark}
+Một grammar mô tả các chuỗi token được xem là hợp lệ. Lark là thư viện Python cho phép định nghĩa grammar và xây dựng bộ phân tích cú pháp. Trong đề tài, Lark sử dụng parser LALR để phân tích Infix. Grammar được phân tầng theo các mức biểu thức tổng, tích, dấu một ngôi, lũy thừa và nguyên tử. Cách phân tầng này mã hóa độ ưu tiên toán tử ngay trong cấu trúc quy tắc.
+
+Sau khi Lark tạo cây phân tích, lớp Transformer chuyển các nút cú pháp thành các đối tượng AST. Nếu chuỗi sai cấu trúc, Lark phát hiện lỗi và chương trình chuyển thông tin lỗi thành thông báo phù hợp. Grammar và Transformer được sử dụng như hai thành phần phối hợp để xác định cấu trúc biểu thức và tạo biểu diễn trung gian.
+
+\section{Số thực và sai số biểu diễn}
+Chương trình chuyển toán hạng về kiểu \code{float} của Python và sử dụng thư viện \code{math} cho phép lũy thừa. Số thực dấu phẩy động có độ chính xác hữu hạn, do đó một số phép tính thập phân có thể có sai số làm tròn. Khi hiển thị, chương trình định dạng tối đa 15 chữ số có nghĩa; nếu giá trị là số nguyên trong phạm vi quy định thì loại bỏ phần thập phân \code{.0}.
+
+\chapter{PHÂN TÍCH VÀ THIẾT KẾ THUẬT TOÁN}\label{chap:algorithm}
+
+\section{Kiến trúc tổng thể}
+Chương trình được tổ chức theo các lớp chức năng. GUI tiếp nhận dữ liệu và hiển thị kết quả; mô-đun calculator điều phối quy trình; expression parser phân tích cú pháp; AST lưu biểu diễn trung gian; converter sinh các dạng ký pháp; evaluator tính giá trị. Validator cung cấp hàm kiểm tra hợp lệ độc lập.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners,align=center,minimum width=2.35cm,minimum height=0.85cm,fill=blue!5},
+  mid/.style={draw,rounded corners,align=center,minimum width=2.35cm,minimum height=0.9cm,fill=green!6},
+  arr/.style={-{Stealth[length=2.2mm]},thick}
+]
+\node[box] (gui) at (0,0) {Giao diện\\Tkinter};
+\node[mid] (calc) at (3.0,0) {Điều phối\\Calculator};
+\node[box] (parser) at (6.0,0) {Phân tích\\cú pháp};
+\node[mid] (ast) at (9.0,0) {Cây biểu thức\\AST};
+\node[box] (conv) at (12.0,1.0) {Chuyển đổi\\ba dạng};
+\node[box] (eval) at (12.0,-1.0) {Tính giá trị\\biểu thức};
+\node[box] (valid) at (3.0,-2.0) {Kiểm tra\\hợp lệ};
+\draw[arr] (gui) -- (calc);
+\draw[arr] (calc) -- (parser);
+\draw[arr] (parser) -- (ast);
+\draw[arr] (ast) -- (conv);
+\draw[arr] (ast) -- (eval);
+\draw[arr] (calc) -- (valid);
+\end{tikzpicture}%
+}
+\caption{Kiến trúc xử lý tổng thể của ứng dụng}
+\label{fig:architecture}
+\end{figure}
+
+\section{Thiết kế mô-đun}
+\small
+\begin{longtable}{p{3.1cm}p{2.8cm}p{6.9cm}}
+\caption{Vai trò các mô-đun trong mã nguồn}\label{tab:modules}\\
+\toprule
+\textbf{Tệp} & \textbf{Thành phần} & \textbf{Trách nhiệm} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Tệp} & \textbf{Thành phần} & \textbf{Trách nhiệm} \\
+\midrule
+\endhead
+\path{main.py} & \code{main()} & Điểm khởi chạy, gọi hàm khởi tạo giao diện. \\
+\path{gui.py} & Lớp giao diện & Tạo cửa sổ, nhận dữ liệu, gọi calculator, hiển thị kết quả và lỗi. \\
+\path{ast_nodes.py} & \code{Number}, \code{Unary}, \code{Binary} & Định nghĩa các kiểu nút AST và hàm tạo fingerprint để so sánh cấu trúc. \\
+\path{expression_parser.py} & Ba parser và Auto & Phân tích ba dạng, kiểm tra token, xử lý Auto và phát sinh ngoại lệ cú pháp. \\
+\path{converter.py} & Các hàm \code{to\_*} & Duyệt AST để tạo ba dạng biểu diễn. \\
+\path{evaluator.py} & Tính và định dạng & Tính giá trị AST, kiểm tra lỗi số học, định dạng kết quả. \\
+\path{calculator.py} & Hàm điều phối & Điều phối nhận diện/phân tích, chuyển đổi và tính toán. \\
+\path{validator.py} & Hàm kiểm tra & Cung cấp API trả về trạng thái hợp lệ và thông báo. \\
+\path{tests/} & \code{unittest} & Kiểm thử parser, converter, evaluator, Auto và các lỗi. \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\section{Thiết kế cây AST}
+Mỗi nút AST là một đối tượng bất biến (frozen dataclass). Nút Number lưu giá trị số ở dạng float và chuỗi gốc để khi chuyển đổi có thể giữ cách viết ban đầu của toán hạng. Nút Unary chứa một toán hạng con. Nút Binary chứa hai cây con có thứ tự trái/phải. Việc giữ thứ tự hai nhánh là bắt buộc vì các phép trừ, chia và lũy thừa không có tính giao hoán.
+
+Hàm \code{expression\_fingerprint()} tạo một biểu diễn tuple lồng nhau cho từng cây. Cấu trúc này được sử dụng trong Auto-detect để xác định các bộ phân tích có tạo cùng một cấu trúc/giá trị biểu thức hay không.
+
+\section{Luồng xử lý nghiệp vụ}
+\begin{figure}[H]
+\centering
+\resizebox{0.93\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.55cm,
+  proc/.style={draw,rounded corners,align=center,minimum width=5.1cm,minimum height=0.72cm,fill=blue!5},
+  decision/.style={draw,diamond,aspect=2.4,align=center,inner sep=2pt,fill=yellow!12},
+  term/.style={draw,rounded corners=6pt,align=center,minimum width=4.0cm,minimum height=0.7cm,fill=green!8},
+  arr/.style={-{Stealth[length=2mm]},thick}
+]
+\node[term] (start) {Bắt đầu / Nhập biểu thức};
+\node[proc,below=of start] (choose) {Chọn Auto hoặc Infix / Prefix / Postfix};
+\node[proc,below=of choose] (parse) {Gọi bộ phân tích tương ứng và tạo AST};
+\node[decision,below=0.7cm of parse] (valid) {Phân tích thành công?};
+\node[term,below left=0.65cm and 1.1cm of valid] (error) {Thông báo lỗi, kết thúc lượt xử lý};
+\node[proc,below right=0.65cm and 1.1cm of valid] (conv) {Sinh Infix, Prefix, Postfix từ AST};
+\node[proc,below=of conv] (eval) {Tính giá trị AST và kiểm tra lỗi số học};
+\node[decision,below=0.7cm of eval] (arith) {Tính toán thành công?};
+\node[term,below left=0.65cm and 1.1cm of arith] (err2) {Thông báo lỗi số học};
+\node[term,below right=0.65cm and 1.1cm of arith] (output) {Hiển thị ba dạng và giá trị};
+\draw[arr] (start) -- (choose);
+\draw[arr] (choose) -- (parse);
+\draw[arr] (parse) -- (valid);
+\draw[arr] (valid) -- node[above left,font=\scriptsize]{Không} (error);
+\draw[arr] (valid) -- node[above right,font=\scriptsize]{Có} (conv);
+\draw[arr] (conv) -- (eval);
+\draw[arr] (eval) -- (arith);
+\draw[arr] (arith) -- node[above left,font=\scriptsize]{Không} (err2);
+\draw[arr] (arith) -- node[above right,font=\scriptsize]{Có} (output);
+\end{tikzpicture}%
+}
+\caption{Luồng xử lý một yêu cầu tính toán}
+\label{fig:flow}
+\end{figure}
+
+\section{Thiết kế giao diện}
+Giao diện được tổ chức trong một cửa sổ, gồm vùng nhập biểu thức, danh sách lựa chọn ký pháp đầu vào, nhóm nút chức năng và vùng hiển thị kết quả. Thành phần điều khiển trung tâm tiếp nhận chuỗi biểu thức cùng chế độ phân tích, sau đó chuyển yêu cầu tới mô-đun xử lý. Khi phân tích thành công, giao diện hiển thị ký pháp đầu vào được xác định, ba dạng biểu diễn và giá trị tính toán. Các nút biểu thức mẫu cung cấp dữ liệu kiểm tra nhất quán cho ba ký pháp; chức năng xóa khôi phục trạng thái ban đầu của giao diện.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.48\textheight,keepaspectratio]{screenshots/01_main_interface.png}
+\caption{Giao diện chính của ứng dụng Expression Calculator khi khởi chạy}
+\label{fig:gui-main}
+\end{figure}
+
+\section{Thuật toán phân tích, chuyển đổi và tính giá trị}
+
+\subsection{Các phương án chuyển đổi và lựa chọn của đề tài}
+Một thuật toán kinh điển để chuyển Infix sang Postfix là Shunting Yard. Thuật toán quét biểu thức từ trái sang phải, đưa toán hạng ra đầu ra ngay khi gặp, đồng thời dùng Stack lưu toán tử và dấu ngoặc; khi gặp toán tử mới, các toán tử có độ ưu tiên cao hơn (hoặc cùng mức ưu tiên và kết hợp trái) được lấy khỏi Stack trước. Cách tiếp cận này có thời gian tuyến tính theo số token và minh họa vai trò của Stack trong chuyển đổi biểu thức.
+
+Một cách kinh điển khác để tạo Prefix từ Infix là đảo chuỗi token, đổi chỗ ngoặc mở/đóng, chuyển đổi theo quy tắc tương tự rồi đảo kết quả. Cách này đòi hỏi xử lý cẩn thận tính kết hợp, đặc biệt với lũy thừa và toán tử một ngôi.
+
+Đề tài không cài đặt trực tiếp Shunting Yard hoặc thủ thuật đảo chuỗi làm đường chuyển đổi chính. Thay vào đó, Infix được Lark phân tích bằng grammar; Prefix/Postfix được dựng AST bằng Stack; sau đó ba dạng được sinh từ cùng AST bằng duyệt cây. Lựa chọn này phù hợp với yêu cầu vừa chuyển đổi vừa kiểm tra cấu trúc, khôi phục ngoặc và tính giá trị. Nó cũng tạo ra một nguồn chân lý duy nhất để so sánh cấu trúc trước/sau chuyển đổi.
+
+Với Prefix/Postfix, có thể tính trực tiếp bằng Stack mà không cần tạo Infix. Tuy nhiên, vì bài toán đồng thời yêu cầu chuyển đổi và khôi phục các dạng còn lại, chương trình chọn phân tích thành AST rồi tính đệ quy trên AST. Như vậy, thuật toán tính toán dùng chung cho cả ba dạng đầu vào và không lặp lại quy tắc số học ở ba nơi.
+
+\subsection{Phân tích biểu thức Infix bằng Lark}
+\subsubsection{Grammar}
+Grammar trong mã nguồn được tổ chức thành các mức để thể hiện độ ưu tiên. Bản rút gọn đúng với cấu trúc đang dùng như sau:
+\begin{lstlisting}[caption={Grammar phân tích Infix trong expression\_parser.py},label={lst:grammar}]
+?start: sum
+?sum: sum "+" product  -> add
+    | sum "-" product  -> sub
+    | product
+?product: product "*" unary -> mul
+        | product "/" unary -> div
+        | unary
+?unary: "+" unary -> pos
+      | "-" unary -> neg
+      | power
+?power: atom "^" unary -> pow
+      | atom
+?atom: NUMBER -> number
+     | "(" sum ")"
+NUMBER: /(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/
+%import common.WS
+%ignore WS
+\end{lstlisting}
+
+Quy tắc \code{sum} và \code{product} dùng đệ quy trái để thể hiện tính kết hợp trái của cộng/trừ và nhân/chia. Quy tắc \code{power} gọi \code{unary} ở phía phải, do đó cho phép lũy thừa kết hợp phải và nhận số mũ âm. Quy tắc \code{unary} đứng trước \code{power} trong chuỗi phân tầng giúp lũy thừa có độ ưu tiên cao hơn dấu một ngôi: \code{-2^2} được phân tích thành \code{neg(pow(2,2))}.
+
+\subsubsection{Tạo AST từ cây phân tích}
+Lớp \code{\_ASTBuilder} kế thừa \code{Transformer}. Mỗi phép biến đổi grammar tương ứng với một hàm tạo nút. Ví dụ, quy tắc \code{add} trả về \code{Binary("+", left, right)}; quy tắc \code{neg} trả về \code{Unary("neg", operand)}. Với token số, chương trình tạo nút Number chứa cả giá trị float và chuỗi nguồn.
+
+Khi parser phát hiện lỗi, chương trình chuyển ngoại lệ của Lark thành lỗi cú pháp riêng, kèm ngữ cảnh và vị trí dòng/cột khi có thể.
+
+\subsection{Phân tích Prefix bằng Stack}
+Thuật toán duyệt danh sách token từ phải sang trái. Với mỗi token:
+\begin{itemize}
+  \item Nếu là số, tạo nút Number và \code{push} vào Stack.
+  \item Nếu là \code{neg} hoặc \code{pos}, cần ít nhất một phần tử; lấy phần tử đó ra và tạo nút Unary.
+  \item Nếu là toán tử hai ngôi, cần ít nhất hai phần tử. Khi quét ngược Prefix, phần tử lấy ra đầu tiên là cây con trái, phần tử tiếp theo là cây con phải; tạo nút Binary rồi đẩy lại.
+\end{itemize}
+Kết thúc thuật toán, Stack phải có đúng một phần tử. Nếu không đủ phần tử tại thời điểm gặp toán tử thì biểu thức thiếu toán hạng. Nếu còn nhiều phần tử, biểu thức có toán hạng thừa hoặc thiếu toán tử.
+
+\begin{lstlisting}[caption={Giả mã phân tích Prefix},label={lst:prefix-pseudocode}]
+function parsePrefix(tokens):
+    stack = empty stack
+    for token in reverse(tokens):
+        if token is number:
+            push(stack, Number(token))
+        else if token is unary operator:
+            if size(stack) < 1: report missing operand
+            operand = pop(stack)
+            push(stack, Unary(token, operand))
+        else if token is binary operator:
+            if size(stack) < 2: report missing operand
+            left  = pop(stack)
+            right = pop(stack)
+            push(stack, Binary(token, left, right))
+        else:
+            report invalid token
+    if size(stack) != 1: report malformed expression
+    return pop(stack)
+\end{lstlisting}
+
+\subsubsection{Ví dụ trạng thái Stack với Prefix}
+Xét biểu thức Prefix \code{- * + 12 3 2 / 8 4}. Thuật toán quét từ phải sang trái. Khi gặp toán tử hai ngôi, hai phần tử trên Stack được lấy ra theo thứ tự cây con trái rồi cây con phải.
+\begin{longtable}{p{1.5cm}p{3.6cm}p{7.7cm}}
+\caption{Diễn biến Stack khi phân tích Prefix}\label{tab:prefix-stack}\\
+\toprule
+\textbf{Token đang đọc} & \textbf{Thao tác} & \textbf{Stack sau thao tác (từ đáy đến đỉnh)} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Token đang đọc} & \textbf{Thao tác} & \textbf{Stack sau thao tác} \\
+\midrule
+\endhead
+\code{4} & Push số 4 & \code{[4]} \\
+\code{8} & Push số 8 & \code{[4, 8]} \\
+\code{/} & Pop 8, 4; tạo Binary(/,8,4) & \code{[8 / 4]} \\
+\code{2} & Push số 2 & \code{[8 / 4, 2]} \\
+\code{3} & Push số 3 & \code{[8 / 4, 2, 3]} \\
+\code{12} & Push số 12 & \code{[8 / 4, 2, 3, 12]} \\
+\code{+} & Pop 12, 3; tạo Binary(+,12,3) & \code{[8 / 4, 2, 12 + 3]} \\
+\code{*} & Pop 12+3, 2; tạo Binary(*,12+3,2) & \code{[8 / 4, (12 + 3) * 2]} \\
+\code{-} & Pop cây trái, cây phải; tạo Binary(-, trái, phải) & \code{[((12 + 3) * 2) - (8 / 4)]} \\
+\bottomrule
+\end{longtable}
+
+\subsection{Phân tích Postfix bằng Stack}
+Thuật toán duyệt token từ trái sang phải. Nếu token là số, tạo nút Number và đẩy vào Stack. Nếu gặp toán tử một ngôi, lấy một cây con; nếu gặp toán tử hai ngôi, lấy cây con phải trước, sau đó cây con trái. Cuối cùng tạo nút toán tử tương ứng và đẩy lại.
+
+\begin{lstlisting}[caption={Giả mã phân tích Postfix},label={lst:postfix-pseudocode}]
+function parsePostfix(tokens):
+    stack = empty stack
+    for token in tokens:
+        if token is number:
+            push(stack, Number(token))
+        else if token is unary operator:
+            if size(stack) < 1: report missing operand
+            operand = pop(stack)
+            push(stack, Unary(token, operand))
+        else if token is binary operator:
+            if size(stack) < 2: report missing operand
+            right = pop(stack)
+            left  = pop(stack)
+            push(stack, Binary(token, left, right))
+        else:
+            report invalid token
+    if size(stack) != 1: report malformed expression
+    return pop(stack)
+\end{lstlisting}
+
+\subsubsection{Ví dụ trạng thái Stack với Postfix}
+Xét biểu thức \code{12 3 + 2 * 8 4 / -}. Ký hiệu trong Stack dưới đây là cây con đã được tạo từ các token trước đó.
+\begin{longtable}{p{1.5cm}p{3.6cm}p{7.7cm}}
+\caption{Diễn biến Stack khi phân tích Postfix}\label{tab:postfix-stack}\\
+\toprule
+\textbf{Token} & \textbf{Thao tác} & \textbf{Stack sau thao tác (từ đáy đến đỉnh)} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Token} & \textbf{Thao tác} & \textbf{Stack sau thao tác} \\
+\midrule
+\endhead
+\code{12} & Push số 12 & \code{[12]} \\
+\code{3} & Push số 3 & \code{[12, 3]} \\
+\code{+} & Pop 3 và 12; tạo Binary(+,12,3) & \code{[12 + 3]} \\
+\code{2} & Push số 2 & \code{[12 + 3, 2]} \\
+\code{*} & Tạo Binary(*, 12+3, 2) & \code{[(12 + 3) * 2]} \\
+\code{8} & Push số 8 & \code{[(12 + 3) * 2, 8]} \\
+\code{4} & Push số 4 & \code{[(12 + 3) * 2, 8, 4]} \\
+\code{/} & Tạo Binary(/,8,4) & \code{[(12 + 3) * 2, 8 / 4]} \\
+\code{-} & Tạo Binary(-, cây trái, cây phải) & \code{[((12 + 3) * 2) - (8 / 4)]} \\
+\bottomrule
+\end{longtable}
+
+\subsection{Chuyển đổi từ AST sang ba dạng}
+\subsubsection{Sinh Prefix}
+Duyệt tiền thứ tự: in toán tử ở nút hiện tại trước, sau đó duyệt cây con trái và phải. Với nút Unary, in token \code{neg}/\code{pos} trước toán hạng con. Số được in bằng chuỗi gốc lưu trong nút Number.
+
+\subsubsection{Sinh Postfix}
+Duyệt hậu thứ tự: duyệt cây con trái, cây con phải rồi in toán tử. Với nút Unary, duyệt toán hạng rồi in \code{neg}/\code{pos}.
+
+\subsubsection{Sinh Infix và chèn ngoặc}
+Với nút Binary, chương trình in cây con trái, toán tử và cây con phải. Hàm kiểm tra ngoặc so sánh độ ưu tiên của nút con và nút cha. Nếu nút con có độ ưu tiên thấp hơn nút cha thì cần ngoặc; nếu cao hơn thì không cần. Khi hai nút cùng mức ưu tiên, chương trình xét tính kết hợp và vị trí trái/phải.
+
+Đặc biệt, nhánh phải của các phép toán kết hợp trái được đặt trong ngoặc để giữ nguyên chính xác cấu trúc AST, chẳng hạn \code{1 - (2 - 3)} không bị rút gọn thành \code{1 - 2 - 3}. Với lũy thừa kết hợp phải, \code{(2^3)^2} cần ngoặc ở nhánh trái, trong khi \code{2^(3^2)} có thể viết \code{2^3^2}.
+
+Mục tiêu của việc chèn ngoặc là bảo toàn cây biểu thức, không chỉ tạo ra một biểu thức có giá trị tình cờ giống nhau. Điều này giúp phép chuyển đổi vòng có thể kiểm chứng bằng cách phân tích lại kết quả và so sánh AST.
+
+\subsubsection{Giả mã duyệt AST để sinh ba dạng biểu thức}
+\begin{lstlisting}[
+    caption={Gia ma sinh ba dang bieu thuc tu AST},
+    label={lst:ast-traversal}
+]
+function toInfix(node):
+    if node is Number:
+        return node.raw
+
+    if node is Unary:
+        symbol = "-" if node.op == "neg" else "+"
+        child = toInfix(node.operand)
+
+        if node.operand is Unary or (
+            node.operand is Binary and
+            PRECEDENCE[node.operand.op] < PRECEDENCE[node.op]
+        ):
+            child = "(" + child + ")"
+
+        return symbol + child
+
+    left = toInfix(node.left)
+    right = toInfix(node.right)
+
+    if needParentheses(node.left, node.op, "left"):
+        left = "(" + left + ")"
+
+    if needParentheses(node.right, node.op, "right"):
+        right = "(" + right + ")"
+
+    return left + " " + node.op + " " + right
+
+
+function toPrefix(node):
+    if node is Number:
+        return node.raw
+
+    if node is Unary:
+        return node.op + " " + toPrefix(node.operand)
+
+    return node.op + " " + toPrefix(node.left) +
+           " " + toPrefix(node.right)
+
+
+function toPostfix(node):
+    if node is Number:
+        return node.raw
+
+    if node is Unary:
+        return toPostfix(node.operand) + " " + node.op
+
+    return toPostfix(node.left) + " " +
+           toPostfix(node.right) + " " + node.op
+\end{lstlisting}
+
+Hàm \code{toInfix()} duyệt cây AST theo thứ tự trung tố, đồng thời sử dụng quy tắc kiểm tra độ ưu tiên và tính kết hợp để bổ sung dấu ngoặc khi cần thiết. Hàm \code{toPrefix()} thực hiện duyệt tiền thứ tự (Preorder), trong khi \code{toPostfix()} thực hiện duyệt hậu thứ tự (Postorder). Đối với các nút Unary, toán tử được đặt trước toán hạng trong Prefix và sau toán hạng trong Postfix. Nhờ đó, cả ba dạng biểu thức được sinh từ cùng một AST và bảo toàn cấu trúc phép toán ban đầu.
+
+\subsection{Thuật toán tính giá trị trực tiếp trên AST}
+\begin{lstlisting}[caption={Giả mã tính giá trị AST theo đệ quy},label={lst:evaluate-pseudocode}]
+function evaluate(node):
+    if node is Number: return node.value
+    if node is Unary:
+        value = evaluate(node.operand)
+        return -value if node.op == neg else value
+    left  = evaluate(node.left)
+    right = evaluate(node.right)
+    check arithmetic domain and division by zero
+    return apply(node.op, left, right)
+\end{lstlisting}
+
+\subsubsection{Chi tiết hàm tính giá trị AST}
+Hàm \code{evaluate()} được định nghĩa đệ quy:
+\begin{enumerate}
+  \item Nếu nút là Number, trả về giá trị số.
+  \item Nếu nút là Unary, tính toán hạng con rồi giữ nguyên hoặc đổi dấu.
+  \item Nếu nút là Binary, tính hai cây con rồi thực hiện toán tử tương ứng.
+\end{enumerate}
+Các lỗi được xử lý riêng gồm chia cho 0; biểu thức \code{0^0} theo quy ước chương trình; phép lũy thừa không có kết quả thực (ví dụ số âm mũ số thập phân); tràn số và kết quả không hữu hạn. Chương trình không sử dụng \code{eval()} hay \code{exec()}, do đó chuỗi đầu vào chỉ được xem là dữ liệu cú pháp.
+
+\begin{table}[H]
+\centering
+\caption{Quy tắc tính toán và kiểm tra lỗi số học}
+\label{tab:evaluation-errors}
+\begin{tabularx}{\textwidth}{p{3.2cm}Y Y}
+\toprule
+\textbf{Phép toán/tình huống} & \textbf{Cách xử lý} & \textbf{Thông báo/đầu ra} \\
+\midrule
+Cộng, trừ, nhân & Tính trực tiếp trên hai giá trị con & Trả về kết quả nếu hữu hạn \\
+Chia & Kiểm tra mẫu số trước phép chia & Báo ``Không thể chia cho 0'' nếu mẫu số bằng 0 \\
+Lũy thừa \code{0^0} & Chủ động kiểm tra riêng & Báo biểu thức không được xác định theo quy ước chương trình \\
+Lũy thừa âm mũ không nguyên & Dùng \code{math.pow}; bắt lỗi miền & Báo phép lũy thừa không có kết quả thực \\
+Tràn số/kết quả vô hạn & Bắt \code{OverflowError}, kiểm tra \code{math.isfinite} & Báo kết quả vượt phạm vi số thực \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Tự động nhận diện dạng}
+Hàm \code{detect\_notation()} gọi lần lượt các parser. Nếu không parser nào thành công, chương trình báo đầu vào không hợp lệ theo cả ba dạng và ghép thông tin lỗi. Nếu chỉ một parser thành công, kết quả được xác định. Nếu nhiều parser thành công, chương trình so sánh fingerprint của AST. Khi các AST tương đương, chương trình ghi nhận nhập nhằng tương đương; nếu không tương đương, nó không chọn bừa mà trả về trạng thái chưa xác định để calculator yêu cầu người dùng chọn dạng cụ thể.
+
+\subsection{Độ phức tạp thuật toán}
+Gọi \(n\) là số token của biểu thức Prefix/Postfix hoặc số nút AST. Phân tích bằng Stack xử lý mỗi token một lần; mỗi thao tác Stack có chi phí hằng số, do đó thời gian là \(O(n)\) và bộ nhớ Stack/AST là \(O(n)\). Các phép duyệt AST để sinh Prefix, Postfix, Infix và tính giá trị đều thăm mỗi nút một lần, nên có thời gian \(O(n)\). Auto-detect thử tối đa ba parser; hằng số ba không làm thay đổi bậc độ phức tạp, vì vậy tổng thể vẫn là \(O(n)\) theo kích thước đầu vào. Với Infix, bộ phân tích LALR của Lark xử lý chuỗi theo số token; chi phí thực tế phụ thuộc parser và kích thước cây được tạo.
+
+\begin{table}[H]
+\centering
+\caption{Tổng hợp độ phức tạp của các thao tác chính}
+\label{tab:complexity}
+\begin{tabularx}{\textwidth}{p{4.3cm}p{2.5cm}p{2.5cm}Y}
+\toprule
+\textbf{Thao tác} & \textbf{Thời gian} & \textbf{Bộ nhớ phụ} & \textbf{Giải thích} \\
+\midrule
+Phân tích Infix bằng Lark & \(O(n)\) & \(O(n)\)\\
+Phân tích Prefix bằng Stack & \(O(n)\) & \(O(n)\) & Mỗi token được xử lý một lần; Stack lưu các cây con. \\
+Phân tích Postfix bằng Stack & \(O(n)\) & \(O(n)\) & Mỗi token được xử lý một lần; Stack lưu các cây con. \\
+Sinh Prefix/Postfix từ AST & \(O(n)\) & \(O(n)\) & Mỗi nút được thăm đúng một lần; lưu danh sách token kết quả. \\
+Sinh Infix có ngoặc & \(O(n)\) & \(O(n)\) & Mỗi nút được thăm một lần và tạo chuỗi kết quả. \\
+Tính giá trị AST & \(O(n)\) & \(O(h)\) & Mỗi nút được tính một lần; \(h\) là chiều cao cây đệ quy. \\
+Auto-detect & \(O(n)\) & \(O(n)\) & Thử tối đa ba bộ phân tích; hệ số 3 là hằng số. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\chapter{HIỆN THỰC CHƯƠNG TRÌNH VÀ KIỂM THỬ}
+
+\section{Môi trường và công nghệ}
+\begin{table}[H]
+\centering
+\caption{Công nghệ sử dụng trong dự án}
+\label{tab:tech}
+\begin{tabularx}{\textwidth}{@{}p{2.5cm}p{2.6cm}Y@{}}
+\toprule
+\textbf{Thành phần} & \textbf{Công nghệ} & \textbf{Vai trò} \\
+\midrule
+Ngôn ngữ & Python 3.10 trở lên & Cài đặt logic và GUI \\
+Parser Infix & Lark phiên bản từ 1.1 đến dưới 2.0 & Phân tích grammar và phát hiện lỗi cú pháp \\
+Cấu trúc dữ liệu & Stack và AST & Xây dựng cây từ Prefix/Postfix, biểu diễn trung gian \\
+Giao diện & Tkinter/ttk & Tạo ứng dụng desktop \\
+Kiểm thử & unittest & Tự động hóa kiểm thử đơn vị \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Cấu trúc thư mục}
+\begin{lstlisting}[caption={Cấu trúc chính của dự án},label={lst:folder-tree}]
+expression_calculator/
+|-- main.py
+|-- gui.py
+|-- ast_nodes.py
+|-- expression_parser.py
+|-- converter.py
+|-- evaluator.py
+|-- calculator.py
+|-- validator.py
+|-- requirements.txt
+|-- run_windows.bat
+|-- run_tests.bat
+|-- build_report.bat
+|-- tests/
+|   `-- test_expression_calculator.py
+|-- screenshots/
+|   |-- 01_main_interface.png
+|   |-- 02_infix_conversion.png
+|   |-- 03_prefix_conversion.png
+|   |-- 04_postfix_conversion.png
+|   |-- 05_invalid_expression.png
+|   `-- 06_unit_test_result.png
+|-- reports/
+|   |-- REPORT_LATEX.tex
+|   |-- REPORT_LATEX.pdf
+|   `-- hust-logo.png
+|-- README.md
+`-- .gitignore
+\end{lstlisting}
+
+\section{Môi trường triển khai và cấu hình thực nghiệm}
+Chương trình được phát triển bằng Python và tổ chức thành các mô-đun độc lập. Môi trường chạy được ghi nhận trong quá trình kiểm thử giao diện là hệ điều hành Windows, Python 3.14.7 và Visual Studio Code. Phạm vi tương thích được khai báo ở mức Python 3.10 trở lên. Thư viện Lark được quản lý thông qua tệp \code{requirements.txt}; Tkinter/ttk đảm nhiệm giao diện đồ họa, còn \code{unittest} được sử dụng cho kiểm thử tự động.
+
+Môi trường ảo Python được sử dụng để cô lập các gói phụ thuộc của dự án khỏi những môi trường lập trình khác trên cùng máy tính. Cách tổ chức này giúp tăng tính tái lập của môi trường thực nghiệm và hạn chế xung đột phiên bản thư viện. Các thông tin phụ thuộc được lưu trong \code{requirements.txt}, còn các mô-đun nghiệp vụ có thể được kiểm thử độc lập với giao diện.
+
+\section{Cách khởi chạy giao diện}
+Ứng dụng được khởi chạy từ thư mục gốc của dự án, nơi lưu tệp \code{main.py} và \code{requirements.txt}. Trên môi trường Windows được sử dụng trong quá trình thực nghiệm, quy trình khởi tạo môi trường ảo, cài đặt thư viện phụ thuộc và mở giao diện được thực hiện bằng các lệnh sau:
+
+\begin{lstlisting}[caption={Khởi tạo môi trường và chạy giao diện trên Windows},label={lst:run-gui-windows}]
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe main.py
+\end{lstlisting}
+
+Lệnh đầu tiên tạo môi trường Python độc lập trong thư mục \code{.venv}. Lệnh thứ hai cài đặt các thư viện được khai báo trong \code{requirements.txt}; trong đó Lark là thư viện ngoài được sử dụng cho phân tích cú pháp Infix. Lệnh cuối cùng thực thi \code{main.py}, từ đó khởi tạo cửa sổ Tkinter và nạp các thành phần giao diện. Sau khi môi trường đã được tạo và các phụ thuộc đã được cài đặt, những lần khởi chạy tiếp theo chỉ cần thực hiện lệnh cuối cùng. Các lệnh trên cần được thực hiện tại thư mục gốc dự án để chương trình truy cập đúng các mô-đun và tài nguyên hình ảnh.
+
+\section{Quy trình xử lý tương tác của ứng dụng}
+Quy trình tương tác bắt đầu từ chuỗi biểu thức do người dùng cung cấp và chế độ ký pháp được lựa chọn. Ở chế độ chỉ định, bộ điều phối gọi trực tiếp bộ phân tích tương ứng với Infix, Prefix hoặc Postfix. Ở chế độ tự động, hệ thống lần lượt thử các bộ phân tích và áp dụng quy tắc xử lý nhập nhằng đã trình bày tại Chương~1.
+
+Khi quá trình phân tích thành công, biểu thức được chuyển thành AST. Bộ chuyển đổi duyệt AST để tạo ba dạng biểu diễn; bộ tính giá trị thực hiện phép tính trên cùng cấu trúc cây. Kết quả gồm ký pháp đầu vào được xác định, chuỗi Infix, Prefix, Postfix và giá trị số được chuyển tới lớp giao diện để hiển thị. Nếu phát sinh lỗi cú pháp hoặc lỗi số học, lớp xử lý ngoại lệ chuyển thông tin lỗi thành thông báo tương ứng; trạng thái kết quả không hợp lệ được thể hiện riêng với trường hợp tính toán thành công.
+
+Quy trình này tách biệt trách nhiệm giữa giao diện, điều phối nghiệp vụ, bộ phân tích, bộ chuyển đổi và bộ tính toán. Vì vậy, logic xử lý biểu thức không phụ thuộc trực tiếp vào thao tác hiển thị và có thể được kiểm thử độc lập.
+
+\section{Kết quả thực nghiệm trên biểu thức đại diện}
+Một biểu thức số học được sử dụng làm trường hợp thực nghiệm để đánh giá tính nhất quán giữa ba ký pháp:
+\begin{table}[H]
+\centering
+\caption{Ba đầu vào biểu diễn cùng một biểu thức}
+\label{tab:sample-run}
+\small
+\begin{tabularx}{\textwidth}{p{2.2cm}Y p{1.5cm}}
+\toprule
+\textbf{Dạng} & \textbf{Đầu vào} & \textbf{Giá trị} \\
+\midrule
+Infix & \code{(12 + 3) * 2 - 8 / 4} & 28 \\
+Prefix & \code{- * + 12 3 2 / 8 4} & 28 \\
+Postfix & \code{12 3 + 2 * 8 4 / -} & 28 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ba chuỗi đầu vào trong Bảng~\ref{tab:sample-run} biểu diễn cùng một cấu trúc phép toán. Sau khi phân tích, cả ba trường hợp đều tạo ra AST tương đương và cho kết quả bằng 28. Dạng Infix được chuẩn hóa với các dấu ngoặc cần thiết để bảo toàn cấu trúc; Prefix và Postfix sử dụng các token phân tách bằng khoảng trắng.
+
+Giá trị biểu thức được xác định theo cấu trúc phép toán: \((12+3)\times2-8/4 = 15\times2-2 = 30-2 = 28\). Trong AST, nút gốc là phép trừ; cây con trái là phép nhân giữa tổng \(12+3\) và số 2; cây con phải là phép chia \(8/4\). Nhờ cấu trúc này, thứ tự thực hiện không phụ thuộc vào cách viết chuỗi đầu vào.
+
+\section{Kết quả kiểm tra giao diện trên môi trường thực tế}
+Các hình dưới đây ghi nhận trạng thái thực tế của ứng dụng trong quá trình kiểm tra chức năng. Cùng một biểu thức toán học được đưa vào lần lượt dưới dạng Infix, Prefix và Postfix. Kết quả hiển thị cho thấy hệ thống khôi phục nhất quán ba dạng biểu diễn và tính được cùng giá trị 28.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.48\textheight,keepaspectratio]{screenshots/02_infix_conversion.png}
+\caption{Chuyển đổi và tính giá trị khi đầu vào ở dạng Infix}
+\label{fig:run-infix}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.48\textheight,keepaspectratio]{screenshots/03_prefix_conversion.png}
+\caption{Khôi phục Infix và Postfix khi đầu vào ở dạng Prefix}
+\label{fig:run-prefix}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.48\textheight,keepaspectratio]{screenshots/04_postfix_conversion.png}
+\caption{Khôi phục Infix và Prefix khi đầu vào ở dạng Postfix}
+\label{fig:run-postfix}
+\end{figure}
+
+\section{Kiểm thử và kết quả}
+
+\subsection{Chiến lược kiểm thử}
+Kiểm thử được tổ chức theo các nhóm: phân tích Infix; phân tích Prefix/Postfix; chuyển đổi vòng; nhận diện tự động; tính toán và xử lý lỗi. Mỗi nhóm có các trường hợp hợp lệ, không hợp lệ và biên. Bộ kiểm thử sử dụng thư viện \code{unittest} tích hợp trong Python.
+
+\subsection{Danh sách các phương thức kiểm thử}
+\small
+\begin{longtable}{p{0.8cm}p{4.0cm}p{7.2cm}p{1.3cm}}
+\caption{Danh sách 31 phương thức kiểm thử}\label{tab:test-cases}\\
+\toprule
+\textbf{STT} & \textbf{Nhóm} & \textbf{Nội dung kiểm thử} & \textbf{Kết quả} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{STT} & \textbf{Nhóm} & \textbf{Nội dung kiểm thử} & \textbf{Kết quả} \\
+\midrule
+\endhead
+1 & Infix & Ưu tiên nhân so với cộng và chuyển đổi đúng & Đạt \\
+2 & Infix & Ngoặc làm thay đổi thứ tự phép toán & Đạt \\
+3 & Infix & Lũy thừa kết hợp phải & Đạt \\
+4 & Infix & Dấu âm một ngôi có ưu tiên thấp hơn lũy thừa & Đạt \\
+5 & Infix & Chấp nhận số mũ âm & Đạt \\
+6 & Infix & Chấp nhận số thập phân và ký pháp khoa học & Đạt \\
+7 & Infix sai & Phát hiện thiếu ngoặc đóng & Đạt \\
+8 & Infix sai & Phát hiện hai số cạnh nhau nhưng thiếu toán tử & Đạt \\
+9 & Infix sai & Phát hiện chuỗi toán tử sai cú pháp & Đạt \\
+10 & Infix sai & Từ chối phép nhân ngầm định & Đạt \\
+11 & Prefix & Phân tích và tính biểu thức tiền tố & Đạt \\
+12 & Postfix & Phân tích và tính biểu thức hậu tố & Đạt \\
+13 & Prefix & Xử lý toán tử một ngôi trong tiền tố & Đạt \\
+14 & Postfix & Xử lý toán tử một ngôi trong hậu tố & Đạt \\
+15 & Prefix/Postfix & Chấp nhận toán hạng số có dấu & Đạt \\
+16 & Prefix sai & Phát hiện toán tử thiếu toán hạng & Đạt \\
+17 & Postfix sai & Phát hiện toán tử thiếu toán hạng & Đạt \\
+18 & Prefix/Postfix sai & Phát hiện nhiều toán hạng còn dư sau khi quét & Đạt \\
+19 & Prefix sai & Phát hiện token không hợp lệ & Đạt \\
+20 & Chuyển đổi vòng & Phân tích lại cả ba dạng và so sánh AST & Đạt \\
+21 & Infix sinh ra & Bảo toàn ngoặc ở cây con phải của phép trừ & Đạt \\
+22 & Infix sinh ra & Bảo toàn cấu trúc lũy thừa lồng nhau & Đạt \\
+23 & Auto & Nhận diện biểu thức trung tố & Đạt \\
+24 & Auto & Nhận diện biểu thức tiền tố & Đạt \\
+25 & Auto & Nhận diện biểu thức hậu tố & Đạt \\
+26 & Auto & Ghi nhận nhập nhằng tương đương với một toán hạng & Đạt \\
+27 & Số học & Phát hiện phép chia cho 0 & Đạt \\
+28 & Số học & Xử lý trường hợp lũy thừa 0 mũ 0 theo quy ước & Đạt \\
+29 & Số học & Phát hiện lũy thừa số âm với số mũ phân số & Đạt \\
+30 & An toàn đầu vào & Từ chối chuỗi giả mã Python, không phụ thuộc eval & Đạt \\
+31 & Infix sai & Phát hiện ngoặc thiếu, thừa hoặc ngoặc rỗng & Đạt \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\subsection{Kiểm thử chuyển đổi vòng trên các biểu thức mẫu}
+Phương thức \code{test\_round\_trip\_all\_notations} kiểm tra bốn biểu thức trung tố mẫu, gồm biểu thức có ngoặc lồng nhau, toán tử một ngôi, lũy thừa và các phép toán kết hợp. Với từng biểu thức, chương trình tạo Prefix và Postfix từ AST ban đầu; sau đó phân tích lại cả Infix, Prefix và Postfix để tạo các AST mới. Kết quả được so sánh trực tiếp theo cấu trúc cây, thay vì chỉ so sánh chuỗi ký tự. Các phương thức kiểm thử riêng cũng kiểm tra việc bảo toàn cây con phải của phép trừ và tính kết hợp của phép lũy thừa.
+
+Cách kiểm tra này giúp phát hiện lỗi chèn ngoặc hoặc đảo thứ tự toán hạng có thể không xuất hiện khi chỉ kiểm tra một vài giá trị số học đơn giản.
+
+\subsection{Kết quả thực thi}
+Lệnh kiểm thử được chạy trong thư mục gốc dự án:
+\begin{lstlisting}[caption={Lệnh chạy toàn bộ unit test},label={lst:test-command}]
+python -m unittest discover -s tests -v
+\end{lstlisting}
+Kết quả thực nghiệm được ghi nhận trong ảnh chụp Terminal trên máy phát triển: \textbf{Ran 31 tests, OK}. Thời gian hiển thị trong lần chạy được chụp là 0,042 giây; thời gian thực tế có thể khác tùy máy và môi trường. Kết quả xác nhận 31 phương thức kiểm thử hiện có đều đạt, không đồng nghĩa mọi đầu vào có thể có đều đã được kiểm thử.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth,height=0.48\textheight,keepaspectratio]{screenshots/06_unit_test_result.png}
+\caption{Kết quả chạy 31 unit test trên máy phát triển}
+\label{fig:unit-tests}
+\end{figure}
+
+\subsection{Kiểm thử chuyển đổi vòng}
+Với một đầu vào Infix hợp lệ, chương trình tạo Prefix và Postfix. Sau đó các parser Prefix, Postfix và Infix được gọi lại trên các kết quả vừa tạo. Các AST thu được được so sánh với AST ban đầu. Nếu ba AST giống nhau, chuyển đổi đã bảo toàn cấu trúc biểu thức. Đây là phép kiểm thử có ý nghĩa hơn việc chỉ so sánh chuỗi kết quả, vì nhiều chuỗi khác nhau có thể biểu diễn cùng một phép tính nhưng khác cấu trúc nhóm toán hạng.
+
+\subsection{Kiểm thử giao diện và xử lý lỗi}
+Bên cạnh unit test cho các thành phần nghiệp vụ, giao diện được đánh giá thủ công theo các luồng xử lý chính. Ảnh chụp màn hình ghi nhận trạng thái cửa sổ ứng dụng sau khi khởi chạy, bao gồm vùng nhập, lựa chọn dạng biểu thức và vùng kết quả (Hình~\ref{fig:gui-main}). Với cùng một biểu thức toán học, chương trình tiếp nhận lần lượt đầu vào Infix, Prefix và Postfix; ở cả ba trường hợp, các biểu diễn được khôi phục nhất quán và giá trị tính được đều bằng 28 (Hình~\ref{fig:run-infix}, Hình~\ref{fig:run-prefix} và Hình~\ref{fig:run-postfix}).
+
+Đối với đầu vào không hợp lệ \code{1 + * 2}, giao diện hiển thị hộp thoại thông báo lỗi, nêu nguyên nhân phân tích thất bại ở các dạng biểu thức (Hình~\ref{fig:invalid-expression}). Kết quả này cho thấy giao diện không chỉ hiển thị kết quả của trường hợp hợp lệ mà còn phản hồi khi dữ liệu đầu vào sai cú pháp. Phạm vi kiểm tra thủ công được minh họa trong báo cáo tập trung vào các luồng có ảnh chụp xác nhận; các trường hợp nghiệp vụ còn lại được kiểm tra bằng bộ unit test.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.48\textheight,keepaspectratio]{screenshots/05_invalid_expression.png}
+\caption{Thông báo lỗi khi người dùng nhập biểu thức không hợp lệ}
+\label{fig:invalid-expression}
+\end{figure}
+
+\chapter{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
+
+\section{Kết quả đạt được}
+Sản phẩm hiện thực hóa ba nhóm chức năng chính của bài tập lớn: chuyển đổi biểu thức giữa Infix, Prefix, Postfix; tiếp nhận và khôi phục biểu thức từ Prefix/Postfix; kiểm tra tính hợp lệ và tính giá trị biểu thức. Kiến trúc AST giúp thống nhất mô hình xử lý; Stack được sử dụng trực tiếp trong hai bộ phân tích Prefix/Postfix; Lark đảm nhiệm phân tích Infix; Tkinter cung cấp giao diện desktop.
+
+\section{Ưu điểm}
+\begin{itemize}
+  \item Tách mô-đun, thuận tiện kiểm thử và mở rộng.
+  \item Dùng AST chung, tránh phải viết riêng từng phép chuyển đổi giữa từng cặp dạng.
+  \item Stack xử lý Prefix/Postfix theo đúng nguyên tắc LIFO.
+  \item Có kiểm tra lỗi cú pháp, token, toán hạng, ngoặc và lỗi số học.
+  \item Không thực thi chuỗi đầu vào như mã nguồn; việc tính toán được thực hiện trên AST.
+  \item Có unit test và kiểm thử chuyển đổi vòng để kiểm tra tính nhất quán.
+\end{itemize}
+
+\section{Phân tích các đặc điểm kỹ thuật nổi bật}
+Một số lựa chọn thiết kế của chương trình có ý nghĩa trực tiếp đối với tính đúng đắn, khả năng mở rộng và độ an toàn của bộ xử lý biểu thức:
+\begin{enumerate}
+  \item \textbf{Biểu diễn trung gian thống nhất bằng AST:} mỗi bộ phân tích chuyển biểu thức đầu vào về cùng một cấu trúc cây; các bộ sinh ký pháp duyệt AST để tạo Infix, Prefix hoặc Postfix. Cách tổ chức này tránh phải xây dựng riêng một thuật toán chuyển đổi cho từng cặp ký pháp và giúp tập trung logic bảo toàn cấu trúc tại một mô hình trung gian.
+  \item \textbf{Sinh biểu thức trung tố có xét cấu trúc cây:} việc đặt ngoặc không chỉ dựa vào độ ưu tiên toán tử mà còn xét tính kết hợp và vị trí cây con. Chẳng hạn, cấu trúc \code{1 - (2 - 3)} phải giữ ngoặc ở cây con phải; tương tự, \code{(2^3)^2} cần giữ ngoặc ở cây con trái để không thay đổi thứ tự tính toán.
+  \item \textbf{Nhận diện tự động có kiểm soát:} chế độ Auto thử phân tích đầu vào theo các bộ phân tích tương ứng với ba ký pháp. Khi không có cách phân tích hợp lệ, chương trình báo lỗi; khi kết quả phân tích không đủ thông tin để xác định duy nhất dạng đầu vào, chương trình không tự ý chọn một cách diễn giải có thể làm thay đổi ý nghĩa biểu thức.
+  \item \textbf{Kiểm thử chuyển đổi vòng theo cấu trúc:} các biểu thức được chuyển đổi giữa ba ký pháp rồi phân tích lại. Việc so sánh AST giúp xác nhận cấu trúc toán hạng và toán tử được bảo toàn, thay vì chỉ dựa vào sự giống nhau của chuỗi kết quả hoặc giá trị số học.
+  \item \textbf{Phân tích đầu vào theo grammar thay vì thực thi mã:} Lark và các bộ phân tích token chỉ chấp nhận cú pháp số học được quy định. Chương trình không dùng \code{eval()} để thực thi trực tiếp chuỗi do người dùng nhập, qua đó giới hạn đầu vào vào phạm vi biểu thức được hỗ trợ.
+\end{enumerate}
+
+\section{Hạn chế}
+\begin{itemize}
+  \item Chỉ xử lý các toán tử số học đã quy định; chưa có modulo, hàm lượng giác, logarit, biến hoặc hằng ký hiệu.
+  \item Prefix/Postfix cần phân tách token bằng khoảng trắng; đây là quy ước của ứng dụng để bảo đảm tách token rõ ràng.
+  \item Auto-detect không thể luôn xác định duy nhất ký pháp; trong trường hợp nhiều cách phân tích khác nhau, người dùng phải chọn dạng.
+  \item Số học sử dụng float nên có thể có sai số dấu phẩy động.
+  \item GUI chưa có chức năng vẽ cây AST, lưu lịch sử hoặc xuất kết quả.
+\end{itemize}
+
+\section{Hướng phát triển}
+Các hướng mở rộng có thể thực hiện trong phiên bản tiếp theo:
+\begin{enumerate}
+  \item Thêm toán tử modulo hoặc một số hàm toán học; khi mở rộng phải cập nhật đồng bộ grammar, parser, converter, evaluator và test.
+  \item Bổ sung chế độ hiển thị cây AST nhằm hỗ trợ phân tích trực quan cấu trúc biểu thức.
+  \item Thêm lịch sử tính toán, sao chép kết quả và xuất kết quả ra tệp.
+  \item Nghiên cứu kiểu Decimal hoặc phân số để giảm sai số với các phép tính thập phân phù hợp.
+  \item Mở rộng bộ sinh kiểm thử để kiểm tra thêm tính chất số học, giới hạn độ sâu cây và các trường hợp sai cú pháp có chủ đích.
+\end{enumerate}
+
+\section{Kết luận}
+Đề tài đã xây dựng được chương trình xử lý biểu thức số học ở ba dạng trung tố, tiền tố và hậu tố. Chương trình sử dụng Lark để phân tích cú pháp trung tố, Stack để phân tích tiền tố/hậu tố, AST làm cấu trúc biểu diễn trung gian, các phép duyệt cây để chuyển đổi và hàm đệ quy để tính giá trị. Giao diện Tkinter cho phép người dùng nhập biểu thức, chọn hoặc thử nhận diện dạng đầu vào, quan sát kết quả và nhận thông báo lỗi.
+
+Bộ kiểm thử hiện có 31 phương thức kiểm thử và đã chạy thành công toàn bộ theo ảnh chụp Terminal trên máy phát triển. Trong đó có các kiểm thử chuyển đổi vòng qua cả ba dạng biểu thức và so sánh cấu trúc AST. Các ảnh chụp giao diện thực tế cung cấp minh chứng cho khả năng xử lý Infix, Prefix, Postfix và phát hiện đầu vào không hợp lệ.
+
+\section{Lời cảm ơn}
+Em xin trân trọng cảm ơn cô Nguyễn Thị Thu Hương đã hướng dẫn và góp ý trong quá trình thực hiện bài tập lớn học phần Project I. Những định hướng chuyên môn và nhận xét của cô đã giúp em củng cố kiến thức về cấu trúc dữ liệu - giải thuật, đồng thời có cơ hội vận dụng các kiến thức đã học vào việc phân tích, thiết kế và xây dựng một chương trình hoàn chỉnh. Em cũng xin chân thành cảm ơn cô vì những hỗ trợ và tạo điều kiện trong quá trình học tập và hoàn thiện đề tài.
+
+% Danh muc tai lieu tham khao duoc loai bo theo yeu cau.
+
+\end{document}
